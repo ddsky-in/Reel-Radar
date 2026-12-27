@@ -4,6 +4,8 @@ Prepared on November 17, 2026. This record concerns this standalone source distr
 
 ## Privacy and isolation
 
+The following bullets describe the original preparation checks, not a guarantee about every historical commit. A subsequent review identified installation-specific legacy references in source and tests. Current maintenance externalizes the manual media pilot settings and replaces legacy fixtures with synthetic values. Earlier commits or forks may still retain references; a current-tree edit does not erase history.
+
 - Only source, migrations, tests, synthetic demo assets and public documentation were copied.
 - Local `.env` files, the private transfer key, original `.git`, account exports, captured media, operational reports and screenshots were excluded.
 - Seven configured private values were compared against distributable file contents without printing their values: zero matches.
@@ -28,6 +30,6 @@ The first configuration regression pass caught malformed SQL introduced while re
 
 The Windows sandbox prevented Vitest child-process startup (`EPERM`); tests and the local production build ran with approved process access outside that sandbox. No provider collection, enabled Cron, deployment or GitHub push was performed.
 
-Deno was unavailable on PATH. Separate Deno and disposable hosted Supabase/PostgREST verification remains an installation/release step. PGlite emulates Auth/Vault/network facilities and cannot certify hosted behavior. The public distribution contains no production credentials or account data with which to perform live acceptance checks.
+Deno was unavailable on PATH. Separate Deno and disposable hosted Supabase/PostgREST verification remains an installation/release step. PGlite emulates Auth/Vault/network facilities and cannot certify hosted behavior. Live acceptance checks require installation-specific credentials and authorized data; do not place them in the repository.
 
 Before publication, review the [publication checklist](publishing.md), choose the intended GitHub repository/default branch, set a public-safe author identity, and enable repository security controls. The MIT license applies to original project source; dependencies and third-party content retain their own rights.

@@ -56,7 +56,7 @@ async function record(id: string, overrides: Record<string, unknown> = {}) {
   await identity();
   const shortcode = await value<string>('select shortcode value from public.reels where id=$1', [id]);
   await identity('service_role');
-  return { creator_id: creator, username: 'harshpanwar', shortcode, fetched_at: new Date().toISOString(), duration_seconds: 65,
+  return { creator_id: creator, username: 'pilot_fixture', shortcode, fetched_at: new Date().toISOString(), duration_seconds: 65,
     media_source_url: 'https://scontent.cdninstagram.com/fresh.mp4', media_candidates: [], has_audio: true, ...overrides };
 }
 async function page(e: Enqueued, lease: string, rows: Record<string, unknown>[], cursor = 0, finished = true, next = cursor + rows.length) {
@@ -116,7 +116,7 @@ beforeAll(async () => {
   await identity('service_role'); await rpc('provision_owner', [owner]);
   await identity('authenticated'); workspace = (await rpc<{ id: string }>('create_workspace', ['Recovery fixture'])).id;
   await identity();
-  creator = await value<string>("insert into public.creators(username,status) values('harshpanwar','active') returning id value");
+  creator = await value<string>("insert into public.creators(username,status) values('pilot_fixture','active') returning id value");
   other = await value<string>("insert into public.creators(username,status) values('other_fixture','active') returning id value");
   await db.query('insert into public.workspace_creators(workspace_id,creator_id) values($1,$2),($1,$3)', [workspace, creator, other]);
 }, 60000);

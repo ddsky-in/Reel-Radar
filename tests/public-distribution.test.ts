@@ -47,6 +47,10 @@ describe('public distribution guard', () => {
     const root = fixture({ '.env.example': 'OWNER_EMAIL=fixture@example.test\nELEVENLABS_API_KEY=synthetic-but-populated' });
     expect(scanDistribution(root).findings).toHaveLength(2);
   });
+  it('rejects populated manual pilot settings and local Claude configuration', () => {
+    const root = fixture({ '.env.example': 'TRANSCRIPTION_MEDIA_PILOT_CREATOR_ID=fixture-id\nTRANSCRIPTION_MEDIA_PILOT_USERNAME=fixture-user', '.claude/settings.local.json': '{}', 'CLAUDE.local.md': 'private notes' });
+    expect(scanDistribution(root).findings).toHaveLength(4);
+  });
   it('blocks uppercase environment files and local tool credentials', () => {
     const root = fixture({ '.ENV.LOCAL': '', '.npmrc': '', '.aws/credentials': '', '.mcp.json': '' });
     expect(scanDistribution(root).findings).toHaveLength(4);
