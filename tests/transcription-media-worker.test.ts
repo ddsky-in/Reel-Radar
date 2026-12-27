@@ -93,7 +93,9 @@ describe('bounded actual-media verification', () => {
 
 function internal(action: string, extra: Record<string, unknown> = {}, secret = 'fixture-internal-secret') { return new Request('https://project.supabase.co/worker', { method: 'POST', headers: { 'content-type': 'application/json', 'x-internal-secret': secret }, body: JSON.stringify({ action, ...extra }) }); }
 const config = { enabled: true, paused: false, key_validated: true, contract_validated: true, phase: 'pilot' };
-const subscription = { tier: 'free', status: 'active', character_count: 10, character_limit: 20000, next_character_count_reset_unix: Math.floor(Date.now() / 1000) + 86400, current_overage: { amount: '0.00', currency: 'usd' }, email: 'must-not-return@example.test', invoice_secret: 'must-not-return' };
+const priceVerifiedAt = Date.parse('2026-11-09T00:00:00Z');
+const diagnosticsNow = priceVerifiedAt + 86400000;
+const subscription = { tier: 'free', status: 'active', character_count: 10, character_limit: 20000, next_character_count_reset_unix: Math.floor(diagnosticsNow / 1000) + 86400, current_overage: { amount: '0.00', currency: 'usd' }, email: 'must-not-return@example.test', invoice_secret: 'must-not-return' };
 function dispatchFixture(allow: unknown = true, postError = false) {
   fetcher.mockImplementation(async input => {
     const url = String(input);
@@ -152,6 +154,9 @@ describe('single-claim pre-submit fencing', () => {
 });
 
 describe('account diagnostics and operator activation', () => {
+  // Account diagnostics depend on the age of the recorded public pricing evidence.
+  // Keep the positive fixtures within its validity window, regardless of the CI run date.
+  beforeEach(() => { vi.spyOn(Date, 'now').mockReturnValue(diagnosticsNow); });
   it('uses two safe official GETs and only sanitized subscription/model fields without DB or paid work', async () => {
     fetcher.mockImplementation(async input => String(input).endsWith('/subscription') ? json(subscription) : json([{ model_id: 'scribe_v2', raw_secret: 'must-not-return' }]));
     const result = await provider.transcriptionAccountDiagnostics(); expect(result.usable).toBe(true); expect(result.price.rate_usd_per_hour).toBe(.22);
@@ -181,6 +186,16 @@ describe('account diagnostics and operator activation', () => {
     const result = await worker.transcriptionInternalHandler(internal('enable_pilot')); expect(result.status).toBe(200); expect(await result.text()).not.toContain('must-not-return');
     const calls = fetcher.mock.calls.map(([url]) => String(url).split('/').pop()); expect(calls).toEqual(['subscription', 'models', 'worker_transcription_validate_account', 'worker_transcription_configure', 'worker_transcription_activate']);
     expect(JSON.parse(String(fetcher.mock.calls[3][1]?.body))).toMatchObject({ p_key_validated: true, p_enabled: false, p_contract_validated: true });
+  });
+  it('fails closed when pricing evidence is expired or dated in the future, even with valid quota', async () => {
+    for (const now of [priceVerifiedAt + 32 * 86400000, priceVerifiedAt - 1]) {
+      vi.mocked(Date.now).mockReturnValue(now);
+      const validQuota = { ...subscription, next_character_count_reset_unix: Math.floor(now / 1000) + 86400 };
+      fetcher.mockClear().mockImplementation(async input => String(input).endsWith('/subscription') ? json(validQuota) : json([{ model_id: 'scribe_v2' }]));
+      expect(await provider.transcriptionAccountDiagnostics()).toMatchObject({ usable: false, subscription: { status: 'available' } });
+      expect((await worker.transcriptionInternalHandler(internal('enable_pilot'))).status).toBe(409);
+      expect(fetcher.mock.calls.every(([url, options]) => String(url).startsWith('https://api.elevenlabs.io/') && options?.method === 'GET')).toBe(true);
+    }
   });
   it('denies all new operator actions to derived maintenance credentials before IO', async () => {
     const secret = await worker.maintenanceSecret();
