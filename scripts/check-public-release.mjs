@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +7,11 @@ const skip = new Set(['node_modules', '.next', '.git', 'coverage']);
 // Only the fixed, public repository skill and editor rule are distributable.
 const sharedAgentDirectories = new Set(['.agents', '.agents/skills', '.agents/skills/reelradar-setup', '.cursor', '.cursor/rules']);
 const sharedAgentFiles = new Set(['.agents/skills/reelradar-setup/SKILL.md', '.cursor/rules/reelradar.mdc']);
+// Pin the reviewed README images so replacements require a fresh review.
+const publicImageHashes = new Map([
+  ['docs/images/reels-explorer.png', '835e989d99dce0b0e2057e77b74396ee6d76a4c7419db73091b437b604f65f9e'],
+  ['docs/images/competitors.png', '26f086a2a2239b65015b40b18bd5d05f492ca2228c78ad90708ec1082efc9f26'],
+]);
 const patterns = [
   ['private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/],
   ['provider token', /\b(?:apify_api_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk_live_[A-Za-z0-9]{16,}|sb_secret_[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16})\b/],
@@ -33,13 +39,20 @@ export function scanDistribution(root) {
       }
       walk(absolute); continue;
     }
+    const approvedImageHash = publicImageHashes.get(relative);
+    if (approvedImageHash) {
+      const actualHash = createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
+      if (actualHash === approvedImageHash) count++;
+      else findings.push(`${relative}: README image differs from the reviewed file`);
+      continue;
+    }
     if ((/^\.env/i.test(entry.name) && relative !== '.env.example') || /^(?:\.npmrc|\.mcp\.json|credentials\.json|(?:CLAUDE|GEMINI|AGENTS)\.local\.md|AGENTS\.override\.md)$/i.test(entry.name) || /\.(?:pem|key|p12|pfx|dump|har|log|sqlite\d*|db|zip|tar|gz|csv|jpe?g|png|mp4|mp3|wav)$/i.test(entry.name)) {
       findings.push(`${relative}: private credential/data/media artifact`); continue;
     }
     if (/\.tsbuildinfo$/.test(entry.name)) continue;
     const bytes = fs.readFileSync(absolute);
     count++;
-    // The original application favicon is the only bundled binary asset.
+    // Allow the original application favicon.
     if (relative === 'src/app/favicon.ico') continue;
     if (bytes.includes(0)) { findings.push(`${relative}: unexpected binary file`); continue; }
     const lines = bytes.toString('utf8').split(/\r?\n/);
