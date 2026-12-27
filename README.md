@@ -4,7 +4,7 @@
 
 Research competitors, compare Reels and carousels, shortlist ideas, and organize your findings in one self-hosted workspace. Try the interactive local demo using synthetic data before connecting any services.
 
-[Quick start](#quick-start) · [Claude Code setup](#setup-with-claude-code) · [Features](#what-you-can-do) · [Live setup](docs/setup.md) · [Share feedback](https://github.com/ddsky-in/Reel-Radar/issues/new?template=first-run-feedback.yml)
+[Quick start](#quick-start) · [AI agent setup](#setup-with-an-ai-agent) · [Features](#what-you-can-do) · [Live setup](docs/setup.md) · [Share feedback](https://github.com/ddsky-in/Reel-Radar/issues/new?template=first-run-feedback.yml)
 
 ## What you can do
 
@@ -60,7 +60,7 @@ This creates a gitignored `.env.local` containing only synthetic demo settings. 
 npm run dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+Open **[http://localhost:3000](http://localhost:3000)** in your browser. Optionally open a second terminal and run `npm run demo:verify` to confirm the local demo is responding.
 
 Use a fresh local checkout, not a production installation. Keep the server on loopback and do not expose the demo through a tunnel or public hosting. Stop the server with Ctrl+C when finished.
 
@@ -73,25 +73,21 @@ Use a fresh local checkout, not a production installation. Keep the server on lo
 
 Demo creators, captions and metrics are simulated, not verified Instagram data. Live collection and transcription are disabled.
 
-## Setup with Claude Code
+## Setup with an AI agent
 
-If you prefer an AI coding agent, use your own Claude Code installation. Claude Code access is separate from ReelRadar and might require a subscription or billed account. Follow the official [Claude Code quickstart](https://code.claude.com/docs/en/quickstart) to install and sign in.
+Use the same setup with ChatGPT/Codex, Claude Code, Google Antigravity or Gemini CLI, Cursor, GitHub Copilot, or another local coding agent. Agent access and pricing are separate from ReelRadar. No provider credentials are required for the demo.
 
-From a new terminal:
+[Choose your AI agent](docs/ai-setup.md) · [Universal copy-paste prompt](docs/ai-setup.md#one-prompt-for-every-agent) · [Reusable setup skill](.agents/skills/reelradar-setup/SKILL.md)
 
-```sh
-git clone https://github.com/ddsky-in/Reel-Radar.git
-cd Reel-Radar
-claude
-```
+Clone the public repository, open the fresh folder in your agent, and paste this prompt:
 
-Paste this prompt into Claude Code:
+> Set up the ReelRadar synthetic local demo. Read AGENTS.md and .agents/skills/reelradar-setup/SKILL.md. Check Node.js 22+ and npm, run npm ci, npm run demo:setup, then npm run dev on loopback. When the server is ready, run npm run demo:verify in another terminal. Report the local URL and any errors. Do not read or overwrite private environment files, enable providers, deploy, commit, or push.
 
-> Set up ReelRadar in this fresh checkout using the README and CLAUDE.md. Check Node.js and npm versions, run npm ci, then npm run demo:setup and start npm run dev on loopback only. Open or verify http://localhost:3000. Use synthetic demo data only. Stop and ask if an environment file already exists or a prerequisite is missing. Do not inspect or print private environment values, configure external providers, request API keys, deploy, install schedules, commit or push changes. Report the working URL and any errors without exposing more local information than necessary.
+If your agent cannot run local commands, follow the manual quick start above. Keep the local server running while exploring.
 
-Approve only the local setup commands you understand. Keep the development server running while exploring. If the agent cannot start a persistent process, ask for the exact command to run in a separate terminal.
+### Setup with Claude Code
 
-[AI agent instructions](CLAUDE.md) · [Manual setup and troubleshooting](docs/setup.md)
+Open a terminal in the fresh checkout and start **`claude`** after following the [official quickstart](https://code.claude.com/docs/en/quickstart). Paste the universal prompt above. [Claude-specific instructions](CLAUDE.md) are included.
 
 ## Demo vs. live installation
 
@@ -123,6 +119,8 @@ Real credentials belong in ignored local environment files or your hosting secre
 Try the local demo, then [share first-run feedback](https://github.com/ddsky-in/Reel-Radar/issues/new?template=first-run-feedback.yml). Tell us what worked, where setup was confusing, and what would make your research workflow easier. Remove personal details, keys and private data from screenshots and logs.
 
 For bugs, feature ideas and contributions, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The cross-agent setup guide and synthetic demo verification were contributed by [@hardhyahrsh](https://github.com/hardhyahrsh).
 
 ## Development
 

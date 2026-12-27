@@ -51,6 +51,15 @@ describe('public distribution guard', () => {
     const root = fixture({ '.env.example': 'TRANSCRIPTION_MEDIA_PILOT_CREATOR_ID=fixture-id\nTRANSCRIPTION_MEDIA_PILOT_USERNAME=fixture-user', '.claude/settings.local.json': '{}', 'CLAUDE.local.md': 'private notes' });
     expect(scanDistribution(root).findings).toHaveLength(4);
   });
+  it('allows only the reviewed shared skill and editor rule in agent directories', () => {
+    const root = fixture({ '.agents/skills/reelradar-setup/SKILL.md': 'Public skill', '.cursor/rules/reelradar.mdc': 'Public rule', '.agents/settings.json': '{}', '.cursor/mcp.json': '{}', '.gemini/settings.json': '{}', 'AGENTS.override.md': 'local', 'GEMINI.local.md': 'local' });
+    expect(scanDistribution(root).count).toBe(2);
+    expect(scanDistribution(root).findings).toHaveLength(5);
+  });
+  it('blocks nested agent directories and unexpected files within the public skill', () => {
+    const root = fixture({ 'src/.agents/skills/other/SKILL.md': 'private', '.agents/skills/reelradar-setup/notes.md': 'private' });
+    expect(scanDistribution(root).findings).toHaveLength(2);
+  });
   it('blocks uppercase environment files and local tool credentials', () => {
     const root = fixture({ '.ENV.LOCAL': '', '.npmrc': '', '.aws/credentials': '', '.mcp.json': '' });
     expect(scanDistribution(root).findings).toHaveLength(4);
