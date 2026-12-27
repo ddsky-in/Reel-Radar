@@ -34,7 +34,6 @@ exports/
 .aws/
 .ssh/
 .codex/
-.agents/
 credentials.json
 .DS_Store
 Thumbs.db
@@ -42,3 +41,28 @@ Thumbs.db
 # Local AI agent settings and private notes
 .claude/
 CLAUDE.local.md
+
+.gemini/
+.antigravity/
+.vscode/
+.copilot/
+AGENTS.override.md
+AGENTS.local.md
+GEMINI.local.md
+
+# Only these reviewed repository agent instructions are distributable.
+.agents/
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/reelradar-setup/
+/.agents/skills/reelradar-setup/*
+!/.agents/skills/reelradar-setup/SKILL.md
+
+.cursor/
+!/.cursor/
+/.cursor/*
+!/.cursor/rules/
+/.cursor/rules/*
+!/.cursor/rules/reelradar.mdc

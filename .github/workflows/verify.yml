@@ -22,3 +22,16 @@ jobs:
         env:
           DEMO_MODE: 'false'
           SCRAPING_ENABLED: 'false'
+      - name: Verify running local synthetic demo
+        shell: bash
+        run: |
+          npm run demo:setup
+          npm start > "$RUNNER_TEMP/reelradar-demo.log" 2>&1 &
+          demo_pid=$!
+          trap 'kill "$demo_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if npm run demo:verify; then exit 0; fi
+            sleep 2
+          done
+          echo "Local demo verification did not succeed."
+          exit 1

@@ -29,9 +29,9 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 The setup helper writes exactly these settings. Do not add credentials or enable live workers. Start with `npm run dev`.
 
-### Claude Code or another coding agent
+### Setup with an AI coding agent
 
-Follow the [README's Claude Code instructions](../README.md#setup-with-claude-code). In the fresh repository, the agent should follow [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](../AGENTS.md). The setup helper is platform-independent. Review each permission request; the agent does not need production secrets or deployment access for this demo.
+Follow the [AI agent setup guide](ai-setup.md) for Codex, Claude Code, Antigravity/Gemini CLI, Cursor and GitHub Copilot. In the fresh repository, the agent should follow the [setup skill](../.agents/skills/reelradar-setup/SKILL.md) and [AGENTS.md](../AGENTS.md). After starting the local server, use `npm run demo:verify` in a second terminal to check synthetic demo mode. Review each permission request; production secrets and deployment access are unnecessary.
 
 ### Troubleshooting
 

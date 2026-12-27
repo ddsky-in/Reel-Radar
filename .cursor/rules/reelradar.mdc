@@ -1,0 +1,6 @@
+---
+description: ReelRadar local setup and development safety
+alwaysApply: true
+---
+
+Read AGENTS.md for project development rules. For setup, follow docs/ai-setup.md and .agents/skills/reelradar-setup/SKILL.md. Default to the synthetic loopback demo in a fresh checkout, never a live installation. Verify using npm run demo:verify only after the local server starts. Never read or overwrite existing environment files, expose private data, enable providers or public access, publish, push, or bypass permissions. Report actual check results.

@@ -7,6 +7,10 @@ Production must fail closed without Supabase/auth configuration. Never place pri
 All data queries/mutations require owner/workspace authorization. No live scraping, enabled Cron, deployment, or pushes without explicit approval.
 Keep provider costs unknown until authoritative billing metadata has been reconciled. Reserve budgets transactionally.
 
+## First-run setup
+
+For requests to install or preview the app, follow `.agents/skills/reelradar-setup/SKILL.md` and `docs/ai-setup.md`. Default to a fresh synthetic local demo. Check prerequisites, run `npm ci`, `npm run demo:setup`, `npm run dev`, then `npm run demo:verify` in a separate terminal. Do not read or overwrite existing environment files. If the server is remote or cannot be kept running, give the user local commands instead. Keep provider calls, production configuration and deployment out of default demo setup. Report observed verification results only.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

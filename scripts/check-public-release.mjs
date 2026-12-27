@@ -3,6 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const skip = new Set(['node_modules', '.next', '.git', 'coverage']);
+// Only the fixed, public repository skill and editor rule are distributable.
+const sharedAgentDirectories = new Set(['.agents', '.agents/skills', '.agents/skills/reelradar-setup', '.cursor', '.cursor/rules']);
+const sharedAgentFiles = new Set(['.agents/skills/reelradar-setup/SKILL.md', '.cursor/rules/reelradar.mdc']);
 const patterns = [
   ['private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/],
   ['provider token', /\b(?:apify_api_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk_live_[A-Za-z0-9]{16,}|sb_secret_[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16})\b/],
@@ -19,14 +22,18 @@ export function scanDistribution(root) {
     const absolute = path.join(directory, entry.name);
     const relative = path.relative(root, absolute).split(path.sep).join('/');
     if (entry.isSymbolicLink()) { findings.push(`${relative}: symbolic link must not be distributed`); continue; }
+    if (relative.split('/').some(segment => /^(?:\.agents|\.cursor)$/i.test(segment)) &&
+        !(entry.isDirectory() ? sharedAgentDirectories.has(relative) : sharedAgentFiles.has(relative))) {
+        findings.push(`${relative}: private or unreviewed agent configuration`); continue;
+    }
     if (entry.isDirectory()) {
       if (skip.has(entry.name)) continue;
-      if (/^(?:artifacts|private|internal|backups|exports|screenshots|\.tmp|\.demo-data|\.vercel|\.supabase|\.zcode|\.codex|\.agents|\.claude|\.aws|\.ssh)$/.test(entry.name.toLowerCase())) {
+      if (/^(?:artifacts|private|internal|backups|exports|screenshots|\.tmp|\.demo-data|\.vercel|\.supabase|\.zcode|\.codex|\.claude|\.gemini|\.antigravity|\.vscode|\.copilot|\.aws|\.ssh)$/.test(entry.name.toLowerCase())) {
         findings.push(`${relative}: private/generated directory`); continue;
       }
       walk(absolute); continue;
     }
-    if ((/^\.env/i.test(entry.name) && relative !== '.env.example') || /^(?:\.npmrc|\.mcp\.json|credentials\.json|CLAUDE\.local\.md)$/i.test(entry.name) || /\.(?:pem|key|p12|pfx|dump|har|log|sqlite\d*|db|zip|tar|gz|csv|jpe?g|png|mp4|mp3|wav)$/i.test(entry.name)) {
+    if ((/^\.env/i.test(entry.name) && relative !== '.env.example') || /^(?:\.npmrc|\.mcp\.json|credentials\.json|(?:CLAUDE|GEMINI|AGENTS)\.local\.md|AGENTS\.override\.md)$/i.test(entry.name) || /\.(?:pem|key|p12|pfx|dump|har|log|sqlite\d*|db|zip|tar|gz|csv|jpe?g|png|mp4|mp3|wav)$/i.test(entry.name)) {
       findings.push(`${relative}: private credential/data/media artifact`); continue;
     }
     if (/\.tsbuildinfo$/.test(entry.name)) continue;
