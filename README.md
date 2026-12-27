@@ -19,6 +19,18 @@ Research competitors, compare Reels and carousels, shortlist ideas, and organize
 
 ReelRadar helps you research content patterns. It does not guarantee viral results, post to Instagram, or provide a hosted Instagram dataset.
 
+## Screenshots
+
+These product screenshots show a configured workspace with public creator data. The [local demo](#quick-start) uses synthetic data.
+
+### Reels explorer
+
+![Reels explorer with research filters, Reel previews, and engagement metrics](docs/images/reels-explorer.png)
+
+### Competitors
+
+![Competitors table with creator profiles, follower counts, and collection status](docs/images/competitors.png)
+
 ## Quick start
 
 The fastest way to explore ReelRadar is the **local demo**. No Supabase account, Instagram login, API keys or paid provider calls are required. Everything you see in the demo is synthetic.
