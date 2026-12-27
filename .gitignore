@@ -38,3 +38,7 @@ exports/
 credentials.json
 .DS_Store
 Thumbs.db
+
+# Local AI agent settings and private notes
+.claude/
+CLAUDE.local.md

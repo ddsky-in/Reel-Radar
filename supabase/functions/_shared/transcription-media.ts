@@ -84,8 +84,16 @@ export async function refreshTranscriptMedia(creatorId: string, automatic = fals
   const member = memberships[0];
   const config = await transcriptionRpc<{ phase: string }>('worker_transcription_config');
   if (automatic && config.phase !== 'automatic') throw new Error('Automatic media recovery disabled');
-  if (!member || member.creators.id !== creatorId || member.workspaces.owner_user_id !== owner ||
-      !automatic && !sourceRepair && (creatorId !== '0e4e0fb0-4b78-483c-b9a2-d95051838726' || member.creators.username !== 'harshpanwar.ai')) throw new Error('Media creator not authorized');
+  if (!member || member.creators.id !== creatorId || member.workspaces.owner_user_id !== owner) {
+    throw new Error('Media creator not authorized');
+  }
+  // The manual pilot is installation-specific; an unset or invalid allowlist denies access.
+  if (!automatic && !sourceRepair) {
+    const pilotId = transcriptionEnv('TRANSCRIPTION_MEDIA_PILOT_CREATOR_ID');
+    const pilotUsername = transcriptionEnv('TRANSCRIPTION_MEDIA_PILOT_USERNAME');
+    if (!pilotId || !uuid(pilotId) || !pilotUsername || !/^[a-z0-9._]{1,30}$/.test(pilotUsername) ||
+        creatorId !== pilotId || member.creators.username !== pilotUsername) throw new Error('Media creator not authorized');
+  }
   const queued = await transcriptionRpc<MediaEnqueue>(sourceRepair ? 'worker_transcription_source_refresh_enqueue' : 'worker_transcription_media_enqueue', { p_creator_id: creatorId });
   if (!queued.job_id) return { status: queued.reason ?? 'not_queued', target_count: 0 };
   if (!uuid(queued.job_id) || !uuid(queued.refresh_id) || !Number.isSafeInteger(queued.target_count) || queued.target_count < 1 || queued.target_count > 100) throw new Error('Invalid media enqueue');

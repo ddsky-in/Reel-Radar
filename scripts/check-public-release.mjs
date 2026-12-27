@@ -21,12 +21,12 @@ export function scanDistribution(root) {
     if (entry.isSymbolicLink()) { findings.push(`${relative}: symbolic link must not be distributed`); continue; }
     if (entry.isDirectory()) {
       if (skip.has(entry.name)) continue;
-      if (/^(?:artifacts|private|internal|backups|exports|screenshots|\.tmp|\.demo-data|\.vercel|\.supabase|\.zcode|\.codex|\.agents|\.aws|\.ssh)$/.test(entry.name.toLowerCase())) {
+      if (/^(?:artifacts|private|internal|backups|exports|screenshots|\.tmp|\.demo-data|\.vercel|\.supabase|\.zcode|\.codex|\.agents|\.claude|\.aws|\.ssh)$/.test(entry.name.toLowerCase())) {
         findings.push(`${relative}: private/generated directory`); continue;
       }
       walk(absolute); continue;
     }
-    if ((/^\.env/i.test(entry.name) && relative !== '.env.example') || /^(?:\.npmrc|\.mcp\.json|credentials\.json)$/i.test(entry.name) || /\.(?:pem|key|p12|pfx|dump|har|log|sqlite\d*|db|zip|tar|gz|csv|jpe?g|png|mp4|mp3|wav)$/i.test(entry.name)) {
+    if ((/^\.env/i.test(entry.name) && relative !== '.env.example') || /^(?:\.npmrc|\.mcp\.json|credentials\.json|CLAUDE\.local\.md)$/i.test(entry.name) || /\.(?:pem|key|p12|pfx|dump|har|log|sqlite\d*|db|zip|tar|gz|csv|jpe?g|png|mp4|mp3|wav)$/i.test(entry.name)) {
       findings.push(`${relative}: private credential/data/media artifact`); continue;
     }
     if (/\.tsbuildinfo$/.test(entry.name)) continue;
@@ -37,7 +37,7 @@ export function scanDistribution(root) {
     if (bytes.includes(0)) { findings.push(`${relative}: unexpected binary file`); continue; }
     const lines = bytes.toString('utf8').split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
-      if (relative === '.env.example' && /^(?:NEXT_PUBLIC_(?:SUPABASE_URL|SUPABASE_ANON_KEY|APP_URL)|OWNER_(?:EMAIL|USER_ID)|REELRADAR_(?:DISPATCH_SECRET|OWNER_USER_ID)|SUPABASE_(?:URL|SERVICE_ROLE_KEY)|INTERNAL_CRON_SECRET|APIFY_(?:API_TOKEN(?:_[2-5])?|ACCOUNT_ID|REEL_ACTOR_RESOURCE_ID|PROFILE_ACTOR_RESOURCE_ID|WEBHOOK_SHARED_SECRET)|ELEVENLABS_(?:API_KEY|WEBHOOK_ID|WEBHOOK_SECRET)|EXPECTED_SUPABASE_ORIGIN)=.+$/.test(lines[i])) {
+      if (relative === '.env.example' && /^(?:NEXT_PUBLIC_(?:SUPABASE_URL|SUPABASE_ANON_KEY|APP_URL)|OWNER_(?:EMAIL|USER_ID)|REELRADAR_(?:DISPATCH_SECRET|OWNER_USER_ID)|SUPABASE_(?:URL|SERVICE_ROLE_KEY)|INTERNAL_CRON_SECRET|APIFY_(?:API_TOKEN(?:_[2-5])?|ACCOUNT_ID|REEL_ACTOR_RESOURCE_ID|PROFILE_ACTOR_RESOURCE_ID|WEBHOOK_SHARED_SECRET)|ELEVENLABS_(?:API_KEY|WEBHOOK_ID|WEBHOOK_SECRET)|EXPECTED_SUPABASE_ORIGIN|TRANSCRIPTION_MEDIA_PILOT_(?:CREATOR_ID|USERNAME))=.+$/.test(lines[i])) {
         findings.push(`${relative}:${i + 1}: populated private/project configuration in template`);
       }
       for (const [label, pattern] of patterns) {

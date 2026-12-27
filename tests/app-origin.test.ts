@@ -48,19 +48,19 @@ describe('local application origin', () => {
   });
 
   it('moves Vercel page aliases to the configured HTTPS domain before sign-in', () => {
-    const deployed = 'https://reels.ddsky.in';
-    const request = new Request('http://localhost:3000/login?next=%2Freels', { headers: { host: 'reelradar-delta.vercel.app', forwarded: 'host=reelradar-delta.vercel.app;proto=https' } });
+    const deployed = 'https://app.example.test';
+    const request = new Request('http://localhost:3000/login?next=%2Freels', { headers: { host: 'reelradar-fixture.vercel.app', forwarded: 'host=reelradar-fixture.vercel.app;proto=https' } });
     expect(canonicalAppUrl(request, deployed)?.href).toBe(`${deployed}/login?next=%2Freels`);
     expect(canonicalAppUrl(new Request(`${deployed}/login`), deployed)).toBeNull();
   });
 
   it('does not forward credentials, APIs, lookalike hosts or local demos through an alias redirect', () => {
-    const deployed = 'https://reels.ddsky.in';
+    const deployed = 'https://app.example.test';
     for (const request of [
-      new Request('https://reelradar-delta.vercel.app/api/auth/login'),
-      new Request('https://reelradar-delta.vercel.app/login', { method: 'POST' }),
-      new Request('https://reelradar-delta.vercel.app.evil.test/login'),
+      new Request('https://reelradar-fixture.vercel.app/api/auth/login'),
+      new Request('https://reelradar-fixture.vercel.app/login', { method: 'POST' }),
+      new Request('https://reelradar-fixture.vercel.app.evil.test/login'),
     ]) expect(canonicalAppUrl(request, deployed)).toBeNull();
-    expect(canonicalAppUrl(new Request('https://reelradar-delta.vercel.app/login'), origin)).toBeNull();
+    expect(canonicalAppUrl(new Request('https://reelradar-fixture.vercel.app/login'), origin)).toBeNull();
   });
 });

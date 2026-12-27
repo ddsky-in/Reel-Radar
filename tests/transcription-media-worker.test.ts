@@ -127,7 +127,7 @@ function apifyFixture(postError = false) {
     if (url.endsWith('/worker_authorize_collection_submit')) return json({ authorized: true });
     if (url.endsWith('/worker_cancel_pre_submit')) return json({ cancelled: true });
     if (url.endsWith('/worker_record_usage') || url.endsWith('/worker_attach_run') || url.endsWith('/worker_dispatch_failure')) return json({});
-    if (url.endsWith('/worker_transcription_media_claim')) return json({ job: { ...mediaJob, reserved_usd: .5 }, creators: [{ id: ids.attempt, username: 'harshpanwar.ai' }], max_total_charge_usd: .5 });
+    if (url.endsWith('/worker_transcription_media_claim')) return json({ job: { ...mediaJob, reserved_usd: .5 }, creators: [{ id: ids.attempt, username: 'pilot.creator' }], max_total_charge_usd: .5 });
     if (url.startsWith('https://api.apify.com/v2/actors/actor_123/runs?')) { if (postError) return json({}, 429); return json({ data: { id: 'run_123', actId: 'actor_123', userId: 'account_123', status: 'RUNNING', defaultDatasetId: 'dataset_123' } }); }
     throw new Error('Unexpected test request');
   });
@@ -218,16 +218,36 @@ describe('targeted media refresh and bounded maintenance', () => {
     await expect(media.refreshTranscriptMedia(ids.attempt, false, false)).rejects.toThrow('Media creator not authorized');
     expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith('/worker_transcription_source_refresh_enqueue'))).toHaveLength(1);
   });
+  it('fails closed for unconfigured or mismatched manual media pilots and accepts only the configured owned creator', async () => {
+    apifyEnvironment();
+    fetcher.mockImplementation(async input => {
+      const url = String(input);
+      if (url.includes('workspace_creators?')) return json([{ creators: { id: ids.attempt, username: 'pilot.creator' }, workspaces: { owner_user_id: ids.reel } }]);
+      if (url.endsWith('/worker_transcription_config')) return json(config);
+      if (url.endsWith('/worker_transcription_media_enqueue')) return json({ job_id: null, target_count: 0, reason: 'budget_paused' });
+      throw new Error('Unexpected pilot request');
+    });
+    await expect(media.refreshTranscriptMedia(ids.attempt)).rejects.toThrow('Media creator not authorized');
+    values.TRANSCRIPTION_MEDIA_PILOT_CREATOR_ID = ids.attempt;
+    values.TRANSCRIPTION_MEDIA_PILOT_USERNAME = 'wrong.creator';
+    await expect(media.refreshTranscriptMedia(ids.attempt)).rejects.toThrow('Media creator not authorized');
+    values.TRANSCRIPTION_MEDIA_PILOT_USERNAME = 'pilot.creator';
+    values.TRANSCRIPTION_MEDIA_PILOT_CREATOR_ID = ids.job;
+    await expect(media.refreshTranscriptMedia(ids.attempt)).rejects.toThrow('Media creator not authorized');
+    expect(fetcher.mock.calls.some(([url]) => String(url).endsWith('/worker_transcription_media_enqueue'))).toBe(false);
+    values.TRANSCRIPTION_MEDIA_PILOT_CREATOR_ID = ids.attempt;
+    expect(await media.refreshTranscriptMedia(ids.attempt)).toEqual({ status: 'budget_paused', target_count: 0 });
+  });
   it('requires operator authorization for a source repair and uses only the source repair enqueue contract', async () => {
     apifyEnvironment();
     fetcher.mockImplementation(async input => {
       const url = String(input);
-      if (url.includes('workspace_creators?')) return json([{ creators: { id: '0e4e0fb0-4b78-483c-b9a2-d95051838726', username: 'harshpanwar.ai' }, workspaces: { owner_user_id: ids.reel } }]);
+      if (url.includes('workspace_creators?')) return json([{ creators: { id: ids.attempt, username: 'pilot.creator' }, workspaces: { owner_user_id: ids.reel } }]);
       if (url.endsWith('/worker_transcription_config')) return json({ ...config, phase: 'automatic' });
       if (url.endsWith('/worker_transcription_source_refresh_enqueue')) return json({ job_id: null, target_count: 0, reason: 'budget_paused' });
       throw new Error('Unexpected source repair request');
     });
-    expect(await media.refreshTranscriptMedia('0e4e0fb0-4b78-483c-b9a2-d95051838726', false, true)).toEqual({ status: 'budget_paused', target_count: 0 });
+    expect(await media.refreshTranscriptMedia(ids.attempt, false, true)).toEqual({ status: 'budget_paused', target_count: 0 });
     expect(fetcher.mock.calls.some(([url]) => String(url).endsWith('/worker_transcription_media_enqueue'))).toBe(false);
     fetcher.mockClear(); await expect(media.refreshTranscriptMedia(ids.attempt, true, true)).rejects.toThrow('Source repair requires an operator'); expect(fetcher).not.toHaveBeenCalled();
   });
